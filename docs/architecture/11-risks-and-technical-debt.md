@@ -1,0 +1,20 @@
+# 11. Risks and technical debt
+
+Each risk comes from the code or the repository layout. Each has a suggested mitigation.
+
+| ID | Risk or debt | Evidence | Suggested mitigation |
+|----|--------------|----------|----------------------|
+| RK-01 | Clock assumption differs between sketches. Parts a and b assume 14 MHz, others assume 16 MHz | `Mid Term/Assisment/1a/1a.ino`, `Mid Term/Assisment/P4a/P4a.ino`. A stock Arduino Uno runs at 16 MHz (board specification, not in the repository) | State the clock in one place per sketch. Check the arithmetic on the actual board |
+| RK-02 | Timer0 is reconfigured. This changes `millis()`, `delay()` and PWM on pins 5 and 6 in the same sketch | `Mid Term/Assisment/P4a/P4a.ino`, `Mid Term/Lab Task 2/Code/code1/code1.ino`, `Mid Term/Lab Task 2/Code/code2/code2.ino` | Use Timer2 for the second timer, or note that `delay()` must not be used in these sketches |
+| RK-03 | A 32-bit counter is read in `loop()` without disabling interrupts. A read can be torn | `Mid Term/Assisment/1a/1a.ino`, `Mid Term/Assisment/1b/1b.ino` | Copy the counter inside `noInterrupts()` and `interrupts()` |
+| RK-04 | Duplicate code. The `delay_timer` helper appears in two sketches. The LowPower blink is identical in two files | `Mid Term/Lab Task 2/Code/code1/code1.ino`, `Mid Term/Lab Task 2/Code/code2/code2.ino`, `Mid Term/Lab Task 3/Code2/code1/code1.ino`, `Mid Term/Lab Task 3/Code2/code3/code3.ino` | Keep one copy and reference it from the other folders, or note the copy in the README |
+| RK-05 | External library not pinned. The LowPower function signatures differ from the course question. The 5a comment says so | `Mid Term/Assisment/p5a/5a.ino`, `Mid Term/Assisment/p5b/5b.ino` | Pin the library version in the docs. Keep the corrected 5b as the reference |
+| RK-06 | Pin 1 is the serial TX pin. The P4a LED uses it, so serial output and the LED clash | `Mid Term/Assisment/P4a/P4a.ino` (comment says "for a real build prefer a spare pin") | Move the LED to a spare pin in a new revision. Keep the original for the assessment |
+| RK-07 | No hardware debounce in the repository. P3 assumes it | `Mid Term/Assisment/P3/P3.ino` | Add the debounce, or state the external part in the sketch header |
+| RK-08 | Pin 8 switch has no pull-up in code | `Mid Term/Lab Task 3/Code2/Code2/Code2.ino` | Use `INPUT_PULLUP`, or document the external resistor |
+| RK-09 | Comments disagree with the code. The code1 comment says the handout uses YELLOW_PIN, but the code uses RED_PIN. The code2 comment says a "3 s" note in the handout is wrong, and the code uses 6 s | `Mid Term/Lab Task 2/Code/code1/code1.ino`, `Mid Term/Lab Task 2/Code/code2/code2.ino` | Fix the comments so they match the code and say which value the handout asks for |
+| RK-10 | Original and corrected sketches both exist. 5a is the uncorrected listing and 5b the corrected one | `Mid Term/Assisment/p5a/5a.ino`, `Mid Term/Assisment/p5b/5b.ino` | Mark 5a as superseded in its header. Do not delete it |
+| RK-11 | No automated tests and no recorded hardware results | Repository root (no test files) | Add a short hardware checklist per sketch with measured values |
+| RK-12 | Personal data in the public repository. A student ID number appears in the header comments of the four sketches listed here. Proteus workspace file names include a machine name and an account name | `Mid Term/Assisment/1a/1a.ino`, `Mid Term/Assisment/1b/1b.ino`, `Mid Term/Assisment/p5a/5a.ino`, `Mid Term/Assisment/p5b/5b.ino`, and the workspace files in the lab folders | Remove the ID from the comments and rename or remove the workspace files before the repository stays public. Check the owner's intent first |
+| RK-13 | Lab Task 1 and Lab Task 4 have no sketches in the repository | `Mid Term/Lab Task 1/`, `Mid Term/Lab Task 4/` | Add the sketches, or note that the work is on paper or elsewhere |
+| RK-14 | Folder and file names are inconsistent. `Assisment` misspells "Assessment", and the case of sketch names varies (P4a and p4b, 5a.ino inside p5a) | `Mid Term/Assisment/` | Rename in a single commit with a note in the README. Do not rename in place without a plan for the links |
